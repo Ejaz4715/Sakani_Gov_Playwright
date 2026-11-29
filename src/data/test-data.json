@@ -1,0 +1,20 @@
+{
+  "environments": {
+    "userPortalUrl": "https://pre-sakani-fe.housingapps.sa",
+    "adminPortalUrl": "https://pre-sakani-admin.housingapps.sa/auth"
+  },
+  "services": {
+    "registration": {
+      "newUserId": "1300231315"
+    },
+    "eligibility-waiver": {
+      "sakaniUserId": "1321006503"
+    },
+    "appeal-request": {
+      "adminUsername": "super_admin@test1-admin-sakani.housingapps.sa",
+      "adminPassword": "admin",
+      "sakaniUserId": "1083703320",
+      "comments": "appeal request"
+    }
+  }
+}
