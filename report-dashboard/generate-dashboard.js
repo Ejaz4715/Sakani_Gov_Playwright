@@ -167,6 +167,7 @@ allTests.forEach((item, index) => {
   let steps = [];
   let errorMessage = '';
   let errorSummary = '';
+  let skipReason = '';
   const lastResult = item.testObj.results?.[item.testObj.results.length - 1];
 
   if (lastResult) {
@@ -190,6 +191,16 @@ allTests.forEach((item, index) => {
     status = 'Passed';
   }
 
+  if (status === 'Skipped') {
+    const combinedAnnotations = [...(item.annotations || []), ...(lastResult?.annotations || [])];
+    const skipAnnotation = combinedAnnotations.find(
+      (a) => (a.type === 'skip' || a.type === 'fixme') && a.description
+    );
+    if (skipAnnotation) {
+      skipReason = stripAnsi(skipAnnotation.description);
+    }
+  }
+
   rawProcessedSpecs.push({
     id: `tc-${index + 1}`,
     suite: formattedSuite,
@@ -204,6 +215,7 @@ allTests.forEach((item, index) => {
     steps: steps,
     errorMessage: errorMessage,
     errorSummary: errorSummary,
+    skipReason: skipReason,
   });
 });
 
@@ -600,14 +612,16 @@ const htmlContent = `<!DOCTYPE html>
       const stepRow = document.getElementById(stepRowId);
       if (!stepRow) return;
 
+      const showLabel = btn.getAttribute('data-show-label') || 'Show steps';
+      const hideLabel = btn.getAttribute('data-hide-label') || 'Hide steps';
       const isHidden = stepRow.classList.contains('hidden');
       if (isHidden) {
         stepRow.classList.remove('hidden');
-        btn.innerText = 'Hide steps';
+        btn.innerText = hideLabel;
         btn.className = "w-32 inline-block py-1.5 text-xs font-semibold rounded-md border border-emerald-700 bg-[#166242] text-white hover:bg-[#125036] transition-all shadow-sm text-center";
       } else {
         stepRow.classList.add('hidden');
-        btn.innerText = 'Show steps';
+        btn.innerText = showLabel;
         btn.className = "w-32 inline-block py-1.5 text-xs font-semibold rounded-md border border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all shadow-sm text-center";
       }
     }
@@ -843,11 +857,14 @@ const htmlContent = `<!DOCTYPE html>
             if (spec.status === "Failed") statusBadgeClass = "bg-rose-100 text-rose-800 border-rose-300";
 
             const hasSteps = spec.steps && spec.steps.length > 0;
-            const hasDetails = hasSteps || (spec.status === 'Failed' && spec.errorMessage);
+            const hasSkipReason = spec.status === 'Skipped' && Boolean(spec.skipReason);
+            const hasDetails = hasSteps || (spec.status === 'Failed' && spec.errorMessage) || hasSkipReason;
             const stepRowId = 'steps-' + spec.id;
+            const showLabel = !hasSteps && hasSkipReason ? 'Show reason' : 'Show steps';
+            const hideLabel = !hasSteps && hasSkipReason ? 'Hide reason' : 'Hide steps';
 
             const actionCellHtml = hasDetails 
-              ? '<button onclick="toggleSteps(\\'' + stepRowId + '\\', this)" class="w-32 inline-block py-1.5 text-xs font-semibold rounded-md border border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all shadow-sm text-center">Show steps</button>'
+              ? '<button data-show-label="' + showLabel + '" data-hide-label="' + hideLabel + '" onclick="toggleSteps(\\'' + stepRowId + '\\', this)" class="w-32 inline-block py-1.5 text-xs font-semibold rounded-md border border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all shadow-sm text-center">' + showLabel + '</button>'
               : '<span class="text-xs text-slate-400 font-medium">No details</span>';
 
             rowsHtml += '<tr class="hover:bg-slate-50 transition-colors">' +
@@ -862,7 +879,9 @@ const htmlContent = `<!DOCTYPE html>
 
               const failureReasonHtml = spec.status === 'Failed' && spec.errorMessage ? '<div class="mb-3 p-3 bg-rose-50 border border-rose-200 rounded-md"><p class="text-xs font-bold text-rose-800 mb-1 flex items-center gap-1"><svg class="w-4 h-4 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>Failure Reason: <span class="font-bold text-rose-900">' + escapeHtml(spec.errorSummary) + '</span></p><details class="mt-2"><summary class="text-xs font-semibold text-rose-700 cursor-pointer hover:underline">Toggle Full Technical Stack Trace</summary><pre class="mt-1 text-xs text-rose-900 font-mono whitespace-pre-wrap break-words bg-rose-100/50 p-2 rounded max-h-60 overflow-y-auto">' + escapeHtml(spec.errorMessage) + '</pre></details></div>' : '';
 
-              rowsHtml += '<tr id="' + stepRowId + '" class="hidden bg-slate-100/70 border-b border-slate-200"><td colspan="4" class="py-3 px-6"><div class="bg-white rounded-lg border border-slate-200 p-3 shadow-inner">' + failureReasonHtml + (hasSteps ? '<p class="text-xs font-bold text-slate-700 mb-2 pb-1 border-b border-slate-100">Execution Steps</p><ul class="space-y-0.5">' + stepsListHtml + '</ul>' : '') + '</div></td></tr>';
+              const skipReasonHtml = hasSkipReason ? '<div class="' + (hasSteps ? 'mb-3 ' : '') + 'p-3 bg-amber-50 border border-amber-200 rounded-md"><p class="text-xs font-bold text-amber-800 flex items-start gap-1.5"><svg class="w-4 h-4 inline shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>Skip / Out of Scope Reason: <span class="font-medium text-amber-900">' + escapeHtml(spec.skipReason) + '</span></span></p></div>' : '';
+
+              rowsHtml += '<tr id="' + stepRowId + '" class="hidden bg-slate-100/70 border-b border-slate-200"><td colspan="4" class="py-3 px-6"><div class="bg-white rounded-lg border border-slate-200 p-3 shadow-inner">' + failureReasonHtml + skipReasonHtml + (hasSteps ? '<p class="text-xs font-bold text-slate-700 mb-2 pb-1 border-b border-slate-100">Execution Steps</p><ul class="space-y-0.5">' + stepsListHtml + '</ul>' : '') + '</div></td></tr>';
             }
           });
 

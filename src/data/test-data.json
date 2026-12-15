@@ -5,7 +5,7 @@
   },
   "services": {
     "registration": {
-      "newUserId": "1300231315"
+      "newUserId": "1300231317"
     },
     "eligibility-waiver": {
       "sakaniUserId": "1321006503"
@@ -15,6 +15,26 @@
       "adminPassword": "admin",
       "sakaniUserId": "1083703320",
       "comments": "appeal request"
+    },
+    "first-home-vat-exemption": {
+      "sakaniUserId": "1321006503",
+      "nonEligibleUserId": "1083703320",
+      "eligibleUserId": "1300231315",
+      "certificateNumber": "30011068382186",
+      "nonExistentCertificateNumber": "9999999999",
+      "monthlyIncome": "10000",
+      "updatedEmail": "vat-exemption-check@example.com"
+    },
+    "free-land-listing-marketplace": {
+      "sakaniUserId": "1321006503",
+      "searchProjectKeyword": "Testing By Norah",
+      "nonMatchingSearchKeyword": "ZZZNONEXISTENTPROJECT99999",
+      "priceMin": "0",
+      "priceMax": "500000",
+      "areaMin": "10",
+      "areaMax": "10000",
+      "noMatchAreaMin": "9999999",
+      "noMatchAreaMax": "99999999"
     }
   }
 }

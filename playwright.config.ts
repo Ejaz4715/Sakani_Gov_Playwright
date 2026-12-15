@@ -32,6 +32,7 @@ export default defineConfig({
       [Products.DigitarDeveloper]: process.env.DIGITAR_DEVELOPER_ENV || 'STG',
       [Products.Loyalty]: process.env.LOYALTY_ENV || 'Pre-Prod',
       [Products.RealEstateData]: process.env.REAL_ESTATE_DATA_ENV || 'Pre-Prod',
+      [Products.GovPlatform]: process.env.GOV_PLATFORM_ENV || 'Pre-Prod',
     },
   },
 
