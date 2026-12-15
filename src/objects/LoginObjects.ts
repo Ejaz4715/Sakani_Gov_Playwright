@@ -34,7 +34,9 @@ export class LoginObjects extends BasePage {
   }
 
   get nafathIdInput(): Locator {
-    return this.page.locator("//input[@placeholder='أدخل رقم هويتك هنا']");
+    return this.page.locator(
+      "//input[@placeholder='مثال: 1000000000' or @placeholder='أدخل رقم هويتك هنا' or contains(@placeholder,'1000000000')]"
+    );
   }
 
   get continueButton(): Locator {
@@ -54,6 +56,8 @@ export class LoginObjects extends BasePage {
   }
 
   get helloProfileText(): Locator {
-    return this.page.locator("//button [contains (@aria-label, 'مرحبًا')]");
+    return this.page.locator(
+      "//button[contains(@aria-label, 'مرحبًا') or contains(@aria-label, 'مرحبا') or contains(@aria-label, 'Hello') or contains(@aria-label, 'Welcome')]"
+    );
   }
 }

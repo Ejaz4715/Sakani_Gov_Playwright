@@ -21,6 +21,7 @@ certs/
 certs/
 src/downloads/*
 !src/downloads/.gitkeep
+deliverables/
 
 ## IntelliJ files
 .idea/

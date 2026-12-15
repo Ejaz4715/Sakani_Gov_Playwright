@@ -1,4 +1,5 @@
 import { LoginObjects } from '@objects/LoginObjects';
+import { loginWithNafathViaApi } from '@pages/api helper/LoginApiHelper';
 import { expect, Page } from '@playwright/test';
 export class LoginPage {
   page: Page;
@@ -20,10 +21,10 @@ export class LoginPage {
     // The cookie modal fades out; wait for it and its backdrop so they don't block the next click
     await this.objects.acceptCookiesModal
       .waitFor({ state: 'hidden', timeout: 15000 })
-      .catch(() => {});
+      .catch(() => { });
     await this.objects.modalBackdrop
       .waitFor({ state: 'detached', timeout: 15000 })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   async openLogin() {
@@ -71,5 +72,24 @@ export class LoginPage {
     } catch {
       // Notification popup not present; continue with the flow.
     }
+  }
+
+  async apiUserLogin(nationalId: string) {
+    const cookieVisible = await this.objects.acceptCookiesButton
+      .filter({ visible: true })
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (cookieVisible) {
+      await this.acceptCookies();
+    }
+    await this.openLogin();
+    await this.loginWithNafath(nationalId);
+    await loginWithNafathViaApi(nationalId, {
+      context: this.page.context(),
+      page: this.page,
+    });
+    await this.page.reload({ waitUntil: 'load' });
+    await expect(this.objects.helloProfileText).toBeVisible({ timeout: 30_000 });
   }
 }
