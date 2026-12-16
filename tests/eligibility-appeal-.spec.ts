@@ -27,21 +27,21 @@ test.describe('Appeal Request', () => {
     // await app.loginPage.waitForNafathPromptToDisappear();
     await app.loginPage.apiUserLogin(sakaniUserId);
 
-    // await logStep('Step 02: Navigate to appeal request');
-    // await app.marketplaceLandingPage.clickServicesMenu();
-    // await app.marketplaceLandingPage.selectServiceCatalogue();
+    await logStep('Step 02: Navigate to appeal request');
+    await app.marketplaceLandingPage.clickServicesMenu();
+    await app.marketplaceLandingPage.selectServiceCatalogue();
 
-    // await logStep('Step 03: Select reason > Enter comments > Click on next button');
-    // await app.appealRequestPage.selectReason();
-    // await app.appealRequestPage.enterComments(comments);
-    // await app.appealRequestPage.clickOnNextButton();
+    await logStep('Step 03: Select reason > Enter comments > Click on next button');
+    await app.appealRequestPage.selectReason();
+    await app.appealRequestPage.enterComments(comments);
+    await app.appealRequestPage.clickOnNextButton();
 
-    // await logStep('Step 04: Upload a copy of national id and family card > Click on send button');
-    // await app.appealRequestPage.uploadACopyOfNationalId(filePath);
-    // await app.appealRequestPage.uploadACopyOfFamilyCard(filePath);
-    // await app.appealRequestPage.clickOnSendButton();
-    // await app.appealRequestPage.closePayment();
-    // await app.appealRequestPage.verifyUserSubmitTheRequest();
+    await logStep('Step 04: Upload a copy of national id and family card > Click on send button');
+    await app.appealRequestPage.uploadACopyOfNationalId(filePath);
+    await app.appealRequestPage.uploadACopyOfFamilyCard(filePath);
+    await app.appealRequestPage.clickOnSendButton();
+    await app.appealRequestPage.closePayment();
+    await app.appealRequestPage.verifyUserSubmitTheRequest();
   });
 
   test('TC-02 Admin approve the appeal request', { annotation: [{ product: Products.GovPlatform, type: 'critical' }] as any }, async ({ page }) => {
